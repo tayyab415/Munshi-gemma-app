@@ -91,6 +91,11 @@ dependencies {
   implementation(libs.tflite)
   implementation(libs.tflite.gpu)  
   implementation(libs.tflite.support)
+  // Audio processing dependencies for real Whisper implementation
+  implementation("org.tensorflow:tensorflow-lite-task-audio:0.4.4")
+  implementation("org.tensorflow:tensorflow-lite-support:0.4.4")
+  implementation("org.tensorflow:tensorflow-lite-gpu:2.13.0")
+  implementation("commons-io:commons-io:2.11.0")
   implementation(libs.camerax.core)
   implementation(libs.camerax.camera2)
   implementation(libs.camerax.lifecycle)

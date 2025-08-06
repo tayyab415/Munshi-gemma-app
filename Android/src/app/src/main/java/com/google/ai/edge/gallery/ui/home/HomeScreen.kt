@@ -38,26 +38,35 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.NoteAdd
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -67,6 +76,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -96,6 +106,7 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -229,32 +240,19 @@ fun HomeScreen(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-          // Top bar animation:
-          //
-          // Fade in and move down at the same time.
-          val progress =
-            rememberDelayedAnimationProgress(
-              initialDelay = ANIMATION_INIT_DELAY - 50,
-              animationDurationMs = TOP_APP_BAR_ANIMATION_DURATION,
-              animationLabel = "top bar",
-            )
-          Box(
-            modifier =
-              Modifier.graphicsLayer {
-                alpha = progress
-                translationY = ((-16).dp * (1 - progress)).toPx()
+          // Top bar with settings button
+          androidx.compose.material3.TopAppBar(
+            title = { Text("") },
+            actions = {
+              IconButton(onClick = { showSettingsDialog = true }) {
+                Icon(
+                  imageVector = Icons.Default.Settings,
+                  contentDescription = "Settings"
+                )
               }
-          ) {
-            GalleryTopAppBar(
-              title = stringResource(HomeScreenDestination.titleRes),
-              rightAction =
-                AppBarAction(
-                  actionType = AppBarActionType.APP_SETTING,
-                  actionFn = { showSettingsDialog = true },
-                ),
-              scrollBehavior = scrollBehavior,
-            )
-          }
+            },
+            scrollBehavior = scrollBehavior
+          )
         },
         floatingActionButton = {
           // A floating action button to show "import model" bottom sheet.
@@ -274,25 +272,58 @@ fun HomeScreen(
         ) {
           // Inner box to hold content.
           Box(
-            contentAlignment = Alignment.TopCenter,
+            contentAlignment = Alignment.Center,
             modifier = Modifier.fillMaxSize().padding(innerPadding),
           ) {
-            Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-              // Just the task list at the top, no title or intro text
-              TaskList(tasks = uiState.tasks, navigateToTaskScreen = navigateToTaskScreen)
-            }
-
-            // Move the title to the bottom
             Column(
-              modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 40.dp, vertical = 16.dp),
-              horizontalAlignment = Alignment.CenterHorizontally,
+              modifier = Modifier.fillMaxSize(),
+              horizontalAlignment = Alignment.CenterHorizontally
             ) {
-              AppTitle()
+              // Debug logging for all tasks
+              LaunchedEffect(uiState.tasks) {
+                Log.d(TAG, "Available tasks: ${uiState.tasks.map { "${it.type.label} (${it.type.id})" }}")
+                val voiceTask = uiState.tasks.find { it.type.id == "voice_order_entry" }
+                voiceTask?.let { task ->
+                  Log.d(TAG, "Voice Order Entry models: ${task.models.size} models")
+                  task.models.forEach { model ->
+                    Log.d(TAG, "  - ${model.name}")
+                  }
+                } ?: Log.d(TAG, "Voice Order Entry task not found")
+              }
+              
+              // App title at the top
+              Text(
+                "Munshi",
+                style = MaterialTheme.typography.headlineLarge.copy(fontSize = 32.sp),
+                modifier = Modifier.padding(top = 40.dp, bottom = 60.dp)
+              )
+              
+              // Main Voice Order Entry - Large centered button
+              VoiceOrderMainButton(
+                task = uiState.tasks.find { it.type.id == "voice_order_entry" }.also { foundTask ->
+                  Log.d(TAG, "Found Voice Order task: ${foundTask?.type?.label}")
+                },
+                onClick = { task ->
+                  Log.d(TAG, "Clicking Voice Order task: ${task.type.label} with ${task.models.size} models")
+                  task.models.forEach { model ->
+                    Log.d(TAG, "  Available model: ${model.name}")
+                  }
+                  navigateToTaskScreen(task)
+                },
+                modifier = Modifier.weight(1f)
+              )
+              
+              // Small task buttons at the bottom
+              SmallTaskRow(
+                tasks = uiState.tasks.filter { it.type.id != "voice_order_entry" },
+                navigateToTaskScreen = navigateToTaskScreen,
+                modifier = Modifier.padding(bottom = 40.dp)
+              )
             }
 
             SnackbarHost(
               hostState = snackbarHostState,
-              modifier = Modifier.align(alignment = Alignment.BottomCenter).padding(bottom = 100.dp),
+              modifier = Modifier.align(alignment = Alignment.BottomCenter).padding(bottom = 32.dp),
             )
           }
         }
@@ -790,6 +821,165 @@ fun getFileName(context: Context, uri: Uri): String? {
     return uri.lastPathSegment
   }
   return null
+}
+
+@Composable
+fun VoiceOrderMainButton(
+  task: Task?,
+  onClick: (Task) -> Unit,
+  modifier: Modifier = Modifier
+) {
+  // Debug logging
+  Log.d(TAG, "VoiceOrderMainButton - task: ${task?.type?.label}")
+  
+  // Only show the button if the task exists
+  task?.let { voiceTask ->
+    Column(
+      modifier = modifier.fillMaxWidth().padding(horizontal = 32.dp),
+      horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+      // Main Voice Order Entry Card
+      Card(
+        onClick = { 
+          Log.d(TAG, "Card clicked for task: ${voiceTask.type.label}")
+          onClick(voiceTask) 
+        },
+        colors = CardDefaults.cardColors(
+          containerColor = MaterialTheme.colorScheme.primaryContainer
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+        modifier = Modifier.fillMaxWidth().height(200.dp)
+      ) {
+        Column(
+          modifier = Modifier.fillMaxSize(),
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.Center
+        ) {
+          Icon(
+            imageVector = Icons.Default.Mic,
+            contentDescription = "Voice Order Entry",
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(64.dp)
+          )
+          Spacer(modifier = Modifier.height(16.dp))
+          Text(
+            "Voice Order Entry",
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onPrimaryContainer
+          )
+          Text(
+            "Tap to start voice ordering",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+          )
+        }
+      }
+      
+      // Note with hyperlink
+      Spacer(modifier = Modifier.height(16.dp))
+      VoiceOrderNote()
+    }
+  } ?: run {
+    // Show a placeholder if task not found
+    Log.d(TAG, "Voice Order task not found!")
+    Box(
+      contentAlignment = Alignment.Center,
+      modifier = modifier.fillMaxWidth().padding(horizontal = 32.dp)
+    ) {
+      Text(
+        "Voice Order Entry not available",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error
+      )
+    }
+  }
+}
+
+@Composable
+fun VoiceOrderNote() {
+  val uriHandler = LocalUriHandler.current
+  val linkColor = MaterialTheme.colorScheme.primary
+  
+  val noteText = buildAnnotatedString {
+    append("Note: To enable this you first need to upload a file by downloading it from ")
+    withLink(
+      link = LinkAnnotation.Url(
+        url = "https://huggingface.co/google/gemma-3n-E2B-it-litert-preview/blob/main/gemma-3n-E2B-it-int4.task",
+        styles = TextLinkStyles(
+          style = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)
+        ),
+        linkInteractionListener = { _ ->
+          uriHandler.openUri("https://huggingface.co/google/gemma-3n-E2B-it-litert-preview/blob/main/gemma-3n-E2B-it-int4.task")
+        }
+      )
+    ) {
+      append("here")
+    }
+    append(", logging in, and then uploading it to the app from the (+) icon and choosing \"from local model file\"")
+  }
+  
+  Text(
+    text = noteText,
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier = Modifier.padding(horizontal = 16.dp),
+    textAlign = TextAlign.Center
+  )
+}
+
+@Composable
+fun SmallTaskRow(
+  tasks: List<Task>,
+  navigateToTaskScreen: (Task) -> Unit,
+  modifier: Modifier = Modifier
+) {
+  LazyRow(
+    modifier = modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(16.dp),
+    contentPadding = PaddingValues(horizontal = 32.dp)
+  ) {
+    items(tasks) { task ->
+      SmallTaskButton(
+        task = task,
+        onClick = { navigateToTaskScreen(task) }
+      )
+    }
+  }
+}
+
+@Composable
+fun SmallTaskButton(
+  task: Task,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier
+) {
+  Card(
+    onClick = onClick,
+    colors = CardDefaults.cardColors(
+      containerColor = MaterialTheme.colorScheme.surfaceVariant
+    ),
+    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+    modifier = modifier.size(80.dp)
+  ) {
+    Column(
+      modifier = Modifier.fillMaxSize().padding(8.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.Center
+    ) {
+      TaskIcon(
+        task = task,
+        modifier = Modifier.size(24.dp)
+      )
+      Spacer(modifier = Modifier.height(4.dp))
+      Text(
+        task.type.label,
+        style = MaterialTheme.typography.labelSmall,
+        maxLines = 2,
+        textAlign = TextAlign.Center,
+        fontSize = 9.sp
+      )
+    }
+  }
 }
 
 // @Preview

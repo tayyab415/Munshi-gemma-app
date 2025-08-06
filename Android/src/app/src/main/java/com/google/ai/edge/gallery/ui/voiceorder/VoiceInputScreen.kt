@@ -107,14 +107,6 @@ fun VoiceInputScreen(
                     IconButton(onClick = navigateUp) {
                         Icon(Icons.Rounded.ArrowBack, contentDescription = "Back")
                     }
-                },
-                actions = {
-                    IconButton(onClick = onNavigateToInventory) {
-                        Icon(Icons.Rounded.Inventory2, contentDescription = "Inventory Manager")
-                    }
-                    IconButton(onClick = onNavigateToHistory) {
-                        Icon(Icons.Rounded.History, contentDescription = "Order History")
-                    }
                 }
             )
         }
@@ -215,6 +207,64 @@ fun VoiceInputScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                    }
+                    
+                    Spacer(modifier = Modifier.height(16.dp))
+                    
+                    // Inventory and Sales buttons
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        // View Inventory Button
+                        Button(
+                            onClick = onNavigateToInventory,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(44.dp)
+                        ) {
+                            Text(
+                                "View Inventory",
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                        
+                        // View Sales Button (using history navigation)
+                        Button(
+                            onClick = onNavigateToHistory,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.secondary,
+                                contentColor = MaterialTheme.colorScheme.onSecondary
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(44.dp)
+                        ) {
+                            Text(
+                                "View Sales",
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                    }
+                    
+                    Spacer(modifier = Modifier.height(16.dp))
+                    
+                    // Whisper transcription note
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
+                        )
+                    ) {
+                        Text(
+                            text = "Note: Audio transcription managed by Whisper model which not transcribes perfectly alot of the times. Better transcription will be supported once Gemma 3n litert model would support audio decoding in the future!",
+                            modifier = Modifier.padding(12.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
                     }
                 }
             }

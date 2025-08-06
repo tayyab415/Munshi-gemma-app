@@ -1,1 +1,25 @@
+# macOS system files
 .DS_Store
+*/.DS_Store
+
+# IDE files
+*.iml
+.idea/
+
+# Build artifacts
+build/
+.gradle/
+.kotlin/
+local.properties
+
+# APK files (exclude from repository)
+*.apk
+
+# Development documentation
+**/WHISPER_IMPLEMENTATION*.md
+**/VOICE_ORDER_*.md
+**/WHISPER_FULL_*.md
+
+# Release files to keep
+!releases/*.md
+!releases/*.txt
