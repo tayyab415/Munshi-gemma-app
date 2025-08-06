@@ -98,6 +98,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.os.bundleOf
 import com.google.ai.edge.gallery.GalleryTopAppBar
 import com.google.ai.edge.gallery.R
@@ -277,21 +278,21 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize().padding(innerPadding),
           ) {
             Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-              // App title and intro text.
-              Column(
-                modifier = Modifier.padding(horizontal = 40.dp, vertical = 48.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-              ) {
-                AppTitle()
-                IntroText()
-              }
-
+              // Just the task list at the top, no title or intro text
               TaskList(tasks = uiState.tasks, navigateToTaskScreen = navigateToTaskScreen)
+            }
+
+            // Move the title to the bottom
+            Column(
+              modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 40.dp, vertical = 16.dp),
+              horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+              AppTitle()
             }
 
             SnackbarHost(
               hostState = snackbarHostState,
-              modifier = Modifier.align(alignment = Alignment.BottomCenter).padding(bottom = 32.dp),
+              modifier = Modifier.align(alignment = Alignment.BottomCenter).padding(bottom = 100.dp),
             )
           }
         }
@@ -427,6 +428,9 @@ private fun AppTitle() {
   val firstLineText = stringResource(R.string.app_name_first_part)
   val secondLineText = stringResource(R.string.app_name_second_part)
   val titleColor = MaterialTheme.customColors.appTitleGradientColors[1]
+  
+  // Smaller title style with reduced font size
+  val smallTitleStyle = homePageTitleStyle.copy(fontSize = 24.sp, lineHeight = 24.sp)
 
   // First line text "Google AI" and its animation.
   //
@@ -440,7 +444,7 @@ private fun AppTitle() {
     var delay = ANIMATION_INIT_DELAY
     SwipingText(
       text = firstLineText,
-      style = homePageTitleStyle,
+      style = smallTitleStyle,
       color = titleColor,
       animationDelay = delay,
       animationDurationMs = TITLE_FIRST_LINE_ANIMATION_DURATION,
@@ -448,7 +452,7 @@ private fun AppTitle() {
     delay += (TITLE_FIRST_LINE_ANIMATION_DURATION * 0.3).toLong()
     SwipingText(
       text = firstLineText,
-      style = homePageTitleStyle,
+      style = smallTitleStyle,
       color = MaterialTheme.colorScheme.onSurface,
       animationDelay = delay,
       animationDurationMs = TITLE_FIRST_LINE_ANIMATION_DURATION,
@@ -462,7 +466,7 @@ private fun AppTitle() {
     var delay = TITLE_SECOND_LINE_ANIMATION_START
     SwipingText(
       text = secondLineText,
-      style = homePageTitleStyle,
+      style = smallTitleStyle,
       color = titleColor,
       modifier = Modifier.offset(y = (-16).dp),
       animationDelay = delay,
@@ -471,7 +475,7 @@ private fun AppTitle() {
     delay += (TITLE_SECOND_LINE_ANIMATION_DURATION * 0.3).toInt()
     SwipingText(
       text = secondLineText,
-      style = homePageTitleStyle,
+      style = smallTitleStyle,
       color = MaterialTheme.colorScheme.onSurface,
       modifier = Modifier.offset(y = (-16).dp),
       animationDelay = delay,
@@ -481,7 +485,7 @@ private fun AppTitle() {
     RevealingText(
       text = secondLineText,
       style =
-        homePageTitleStyle.copy(
+        smallTitleStyle.copy(
           brush = linearGradient(colors = MaterialTheme.customColors.appTitleGradientColors)
         ),
       modifier = Modifier.offset(y = (-16).dp),
@@ -644,7 +648,7 @@ private fun TaskList(tasks: List<Task>, navigateToTaskScreen: (Task) -> Unit) {
     )
   Column(
     modifier =
-      Modifier.fillMaxWidth().padding(16.dp).graphicsLayer {
+      Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 32.dp, bottom = 120.dp).graphicsLayer {
         translationY = (CONTENT_COMPOSABLES_OFFSET_Y.dp * (1 - progress)).toPx()
       },
     verticalArrangement = Arrangement.spacedBy(10.dp),

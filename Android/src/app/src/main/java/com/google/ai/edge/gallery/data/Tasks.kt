@@ -21,7 +21,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Mms
+import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.runtime.MutableLongState
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -33,6 +35,7 @@ enum class TaskType(val label: String, val id: String) {
   LLM_PROMPT_LAB(label = "Prompt Lab", id = "llm_prompt_lab"),
   LLM_ASK_IMAGE(label = "Ask Image", id = "llm_ask_image"),
   LLM_ASK_AUDIO(label = "Audio Scribe", id = "llm_ask_audio"),
+  VOICE_ORDER_ENTRY(label = "Voice Order Entry", id = "voice_order_entry"),
   TEST_TASK_1(label = "Test task 1", id = "test_task_1"),
   TEST_TASK_2(label = "Test task 2", id = "test_task_2"),
 }
@@ -121,9 +124,20 @@ val TASK_LLM_ASK_AUDIO =
     textInputPlaceHolderRes = R.string.text_input_placeholder_llm_chat,
   )
 
+val TASK_VOICE_ORDER_ENTRY =
+  Task(
+    type = TaskType.VOICE_ORDER_ENTRY,
+    icon = Icons.Outlined.ShoppingCart,
+    models = mutableListOf(),
+    description = "Record sales using voice commands in Hindi or Marathi",
+    docUrl = "https://ai.google.dev/edge/mediapipe/solutions/genai/llm_inference/android",
+    sourceCodeUrl = "https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/ui/voiceorder/VoiceOrderHelper.kt",
+    textInputPlaceHolderRes = R.string.tap_to_speak,
+  )
+
 /** All tasks. */
 val TASKS: List<Task> =
-  listOf(TASK_LLM_ASK_IMAGE, TASK_LLM_ASK_AUDIO, TASK_LLM_PROMPT_LAB, TASK_LLM_CHAT)
+  listOf(TASK_LLM_ASK_AUDIO, TASK_LLM_ASK_IMAGE, TASK_LLM_CHAT, TASK_LLM_PROMPT_LAB, TASK_VOICE_ORDER_ENTRY)
 
 fun getModelByName(name: String): Model? {
   for (task in TASKS) {

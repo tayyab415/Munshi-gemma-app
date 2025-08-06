@@ -41,6 +41,7 @@ import com.google.ai.edge.gallery.data.TASK_LLM_ASK_AUDIO
 import com.google.ai.edge.gallery.data.TASK_LLM_ASK_IMAGE
 import com.google.ai.edge.gallery.data.TASK_LLM_CHAT
 import com.google.ai.edge.gallery.data.TASK_LLM_PROMPT_LAB
+import com.google.ai.edge.gallery.data.TASK_VOICE_ORDER_ENTRY
 import com.google.ai.edge.gallery.data.Task
 import com.google.ai.edge.gallery.data.TaskType
 import com.google.ai.edge.gallery.data.createLlmChatConfigs
@@ -290,7 +291,8 @@ constructor(
         TaskType.LLM_CHAT,
         TaskType.LLM_ASK_IMAGE,
         TaskType.LLM_ASK_AUDIO,
-        TaskType.LLM_PROMPT_LAB ->
+        TaskType.LLM_PROMPT_LAB,
+        TaskType.VOICE_ORDER_ENTRY ->
           LlmChatModelHelper.initialize(context = context, model = model, onDone = onDone)
 
         TaskType.TEST_TASK_1 -> {}
@@ -307,7 +309,8 @@ constructor(
         TaskType.LLM_CHAT,
         TaskType.LLM_PROMPT_LAB,
         TaskType.LLM_ASK_IMAGE,
-        TaskType.LLM_ASK_AUDIO -> LlmChatModelHelper.cleanUp(model = model)
+        TaskType.LLM_ASK_AUDIO,
+        TaskType.VOICE_ORDER_ENTRY -> LlmChatModelHelper.cleanUp(model = model)
 
         TaskType.TEST_TASK_1 -> {}
         TaskType.TEST_TASK_2 -> {}
@@ -416,7 +419,7 @@ constructor(
     val model = createModelFromImportedModelInfo(info = info)
 
     for (task in
-      listOf(TASK_LLM_ASK_IMAGE, TASK_LLM_ASK_AUDIO, TASK_LLM_PROMPT_LAB, TASK_LLM_CHAT)) {
+      listOf(TASK_LLM_ASK_IMAGE, TASK_LLM_ASK_AUDIO, TASK_LLM_PROMPT_LAB, TASK_LLM_CHAT, TASK_VOICE_ORDER_ENTRY)) {
       // Remove duplicated imported model if existed.
       val modelIndex = task.models.indexOfFirst { info.fileName == it.name && it.imported }
       if (modelIndex >= 0) {
@@ -426,7 +429,8 @@ constructor(
       if (
         (task == TASK_LLM_ASK_IMAGE && model.llmSupportImage) ||
           (task == TASK_LLM_ASK_AUDIO && model.llmSupportAudio) ||
-          (task != TASK_LLM_ASK_IMAGE && task != TASK_LLM_ASK_AUDIO)
+          (task == TASK_VOICE_ORDER_ENTRY && model.llmSupportAudio) ||
+          (task != TASK_LLM_ASK_IMAGE && task != TASK_LLM_ASK_AUDIO && task != TASK_VOICE_ORDER_ENTRY)
       ) {
         task.models.add(model)
       }
@@ -670,6 +674,7 @@ constructor(
         TASK_LLM_PROMPT_LAB.models.clear()
         TASK_LLM_ASK_IMAGE.models.clear()
         TASK_LLM_ASK_AUDIO.models.clear()
+        TASK_VOICE_ORDER_ENTRY.models.clear()
         for (allowedModel in modelAllowlist.models) {
           if (allowedModel.disabled == true) {
             continue
@@ -687,6 +692,9 @@ constructor(
           }
           if (allowedModel.taskTypes.contains(TASK_LLM_ASK_AUDIO.type.id)) {
             TASK_LLM_ASK_AUDIO.models.add(model)
+          }
+          if (allowedModel.taskTypes.contains(TASK_VOICE_ORDER_ENTRY.type.id)) {
+            TASK_VOICE_ORDER_ENTRY.models.add(model)
           }
         }
 
@@ -778,6 +786,7 @@ constructor(
       }
       if (model.llmSupportAudio) {
         TASK_LLM_ASK_AUDIO.models.add(model)
+        TASK_VOICE_ORDER_ENTRY.models.add(model)
       }
 
       // Update status.

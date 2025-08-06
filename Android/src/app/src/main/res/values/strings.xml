@@ -16,9 +16,9 @@
 
 <resources>
     <!-- TODO(jingjin): Add translation support when i18n is ready. -->
-    <string name="app_name" translatable="false">Google AI Edge Gallery</string>
-    <string name="app_name_first_part" translatable="false">Google AI</string>
-    <string name="app_name_second_part" translatable="false">Edge Gallery</string>
+    <string name="app_name" translatable="false">Tayyab, Sahil &amp; Nikku</string>
+    <string name="app_name_first_part" translatable="false">Tayyab, Sahil</string>
+    <string name="app_name_second_part" translatable="false">&amp; Nikku</string>
     <string name="app_intro" translatable="false">Explore a world of amazing on-device models from</string>
     <string name="model_manager" translatable="false">Model Manager</string>
     <string name="downloaded_size" translatable="false">%1$s downloaded</string>
@@ -52,4 +52,17 @@
     <string name="benchmark" translatable="false">Run benchmark</string>
     <string name="warming_up" translatable="false">warming up…</string>
     <string name="running" translatable="false">running</string>
+    <string name="voice_order_entry" translatable="false">Voice Order Entry</string>
+    <string name="voice_order_entry_hindi" translatable="false">आवाज से ऑर्डर दें</string>
+    <string name="voice_order_description" translatable="false">Speak your order in Hindi or Marathi</string>
+    <string name="tap_to_speak" translatable="false">Tap to Speak</string>
+    <string name="listening" translatable="false">Listening…</string>
+    <string name="processing_order" translatable="false">Processing order…</string>
+    <string name="order_added" translatable="false">Order added: %1$d %2$s</string>
+    <string name="order_history" translatable="false">Order History</string>
+    <string name="no_orders_found" translatable="false">No orders found</string>
+    <string name="no_orders_description" translatable="false">Your voice orders will appear here</string>
+    <string name="quantity_format" translatable="false">Quantity: %1$d</string>
+    <string name="price_format" translatable="false">₹%1$.2f</string>
+    <string name="order_entry_failed" translatable="false">Failed to process order</string>
 </resources>

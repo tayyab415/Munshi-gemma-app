@@ -3,8 +3,24 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
+ * You may obtain a copy     // LLM Chat.
+    composable(
+      route = "${LlmChatDestination.route}/{modelName}",
+      arguments = listOf(navArgument("modelName") { type = NavType.StringType }),
+      enterTransition = { slideEnter() },
+      exitTransition = { slideExit() },
+    ) { backStackEntry ->
+      getModelFromNavigationParam(backStackEntry, TASK_LLM_CHAT)?.let { defaultModel ->
+        modelManagerViewModel.selectModel(defaultModel)
+
+        LlmChatScreen(
+          modelManagerViewModel = modelManagerViewModel,
+          navigateUp = { navController.navigateUp() },
+          onNavigateToOrderHistory = { navController.navigate(OrderHistoryDestination.route) },
+          onNavigateToInventory = { navController.navigate(InventoryDestination.route) }
+        )
+      }
+    }*
  *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
@@ -52,6 +68,7 @@ import com.google.ai.edge.gallery.data.TASK_LLM_ASK_AUDIO
 import com.google.ai.edge.gallery.data.TASK_LLM_ASK_IMAGE
 import com.google.ai.edge.gallery.data.TASK_LLM_CHAT
 import com.google.ai.edge.gallery.data.TASK_LLM_PROMPT_LAB
+import com.google.ai.edge.gallery.data.TASK_VOICE_ORDER_ENTRY
 import com.google.ai.edge.gallery.data.Task
 import com.google.ai.edge.gallery.data.TaskType
 import com.google.ai.edge.gallery.data.getModelByName
@@ -71,6 +88,12 @@ import com.google.ai.edge.gallery.ui.llmsingleturn.LlmSingleTurnScreen
 import com.google.ai.edge.gallery.ui.llmsingleturn.LlmSingleTurnViewModel
 import com.google.ai.edge.gallery.ui.modelmanager.ModelManager
 import com.google.ai.edge.gallery.ui.modelmanager.ModelManagerViewModel
+import com.google.ai.edge.gallery.ui.inventory.InventoryDestination
+import com.google.ai.edge.gallery.ui.inventory.InventoryScreen
+import com.google.ai.edge.gallery.ui.voiceorder.OrderHistoryDestination
+import com.google.ai.edge.gallery.ui.voiceorder.OrderHistoryScreen
+import com.google.ai.edge.gallery.ui.voiceorder.VoiceInputDestination
+import com.google.ai.edge.gallery.ui.voiceorder.VoiceInputScreen
 
 private const val TAG = "AGGalleryNavGraph"
 private const val ROUTE_PLACEHOLDER = "placeholder"
@@ -204,6 +227,8 @@ fun GalleryNavHost(
           viewModel = viewModel,
           modelManagerViewModel = modelManagerViewModel,
           navigateUp = { navController.navigateUp() },
+          onNavigateToOrderHistory = { navController.navigate(OrderHistoryDestination.route) },
+          onNavigateToInventory = { navController.navigate(InventoryDestination.route) }
         )
       }
     }
@@ -244,6 +269,7 @@ fun GalleryNavHost(
           viewModel = viewModel,
           modelManagerViewModel = modelManagerViewModel,
           navigateUp = { navController.navigateUp() },
+          onNavigateToOrderHistory = { navController.navigate(OrderHistoryDestination.route) }
         )
       }
     }
@@ -264,8 +290,62 @@ fun GalleryNavHost(
           viewModel = viewModel,
           modelManagerViewModel = modelManagerViewModel,
           navigateUp = { navController.navigateUp() },
+          onNavigateToOrderHistory = { navController.navigate(OrderHistoryDestination.route) }
         )
       }
+    }
+
+    // Voice Order Entry.
+    composable(
+      route = "${VoiceInputDestination.route}/{modelName}",
+      arguments = listOf(navArgument("modelName") { type = NavType.StringType }),
+      enterTransition = { slideEnter() },
+      exitTransition = { slideExit() },
+    ) { backStackEntry ->
+      getModelFromNavigationParam(backStackEntry, TASK_VOICE_ORDER_ENTRY)?.let { defaultModel ->
+        modelManagerViewModel.selectModel(defaultModel)
+
+        VoiceInputScreen(
+          onNavigateToHistory = { navController.navigate(OrderHistoryDestination.route) },
+          onNavigateToInventory = { navController.navigate(InventoryDestination.route) },
+          navigateUp = { navController.navigateUp() },
+          modelManagerViewModel = modelManagerViewModel
+        )
+      }
+    }
+
+    // Order History.
+    composable(
+      route = OrderHistoryDestination.route,
+      enterTransition = { slideEnter() },
+      exitTransition = { slideExit() },
+    ) {
+      OrderHistoryScreen(
+        navigateUp = { navController.navigateUp() },
+        onOpenModelManager = {
+          // Show the model manager with TASK_LLM_CHAT selected
+          pickedTask = TASK_LLM_CHAT
+          showModelManager = true
+        },
+        modelManagerViewModel = modelManagerViewModel
+      )
+    }
+    
+    // Inventory Manager.
+    composable(
+      route = InventoryDestination.route,
+      enterTransition = { slideEnter() },
+      exitTransition = { slideExit() },
+    ) {
+      InventoryScreen(
+        navigateUp = { navController.navigateUp() },
+        onOpenModelManager = {
+          // Show the model manager with TASK_LLM_CHAT selected
+          pickedTask = TASK_LLM_CHAT
+          showModelManager = true
+        },
+        modelManagerViewModel = modelManagerViewModel
+      )
     }
   }
 
@@ -301,6 +381,7 @@ fun navigateToTaskScreen(
     TaskType.LLM_ASK_AUDIO -> navController.navigate("${LlmAskAudioDestination.route}/${modelName}")
     TaskType.LLM_PROMPT_LAB ->
       navController.navigate("${LlmSingleTurnDestination.route}/${modelName}")
+    TaskType.VOICE_ORDER_ENTRY -> navController.navigate("${VoiceInputDestination.route}/${modelName}")
     TaskType.TEST_TASK_1 -> {}
     TaskType.TEST_TASK_2 -> {}
   }
